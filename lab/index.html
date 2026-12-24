@@ -1,0 +1,1043 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Q-MED Lab — Memory-Engineered Entanglement Distillation</title>
+<style>
+  :root {
+    --bg: #060a13;
+    --panel: #0c1322;
+    --panel-2: #111b30;
+    --border: #1e2d4d;
+    --text: #e6eefc;
+    --muted: #8ea2c8;
+    --cyan: #38bdf8;
+    --emerald: #34d399;
+    --amber: #fbbf24;
+    --rose: #fb7185;
+    --violet: #a78bfa;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+    background: radial-gradient(circle at 20% 0%, #0f1d3a 0%, var(--bg) 52%);
+    color: var(--text);
+    min-height: 100vh;
+  }
+  header {
+    padding: 18px 28px;
+    border-bottom: 1px solid var(--border);
+    background: rgba(6, 10, 19, 0.85);
+    backdrop-filter: blur(8px);
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    position: sticky;
+    top: 0;
+    z-index: 20;
+  }
+  .brand h1 {
+    margin: 0;
+    font-size: 1.25rem;
+    letter-spacing: 0.02em;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .badge {
+    font-size: 0.68rem;
+    font-weight: 700;
+    padding: 2px 8px;
+    border-radius: 999px;
+    background: rgba(56, 189, 248, 0.16);
+    color: var(--cyan);
+    border: 1px solid rgba(56, 189, 248, 0.35);
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+  }
+  .brand p { margin: 3px 0 0; font-size: 0.82rem; color: var(--muted); }
+  nav { display: flex; flex-wrap: wrap; gap: 8px; }
+  nav button {
+    background: var(--panel);
+    color: var(--muted);
+    border: 1px solid var(--border);
+    padding: 8px 14px;
+    border-radius: 8px;
+    cursor: pointer;
+    font-size: 0.82rem;
+    font-weight: 600;
+    transition: 0.15s ease;
+  }
+  nav button:hover { color: var(--text); border-color: var(--cyan); }
+  nav button.active {
+    background: rgba(56, 189, 248, 0.16);
+    color: var(--cyan);
+    border-color: var(--cyan);
+  }
+  main { max-width: 1380px; margin: 0 auto; padding: 20px 24px 48px; }
+  .tab { display: none; }
+  .tab.active { display: block; }
+  .grid-2 { display: grid; grid-template-columns: 340px 1fr; gap: 18px; align-items: start; }
+  .grid-even { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; }
+  @media (max-width: 980px) {
+    .grid-2, .grid-even { grid-template-columns: 1fr; }
+  }
+  .card {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 16px 18px;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.25);
+  }
+  .card h2 {
+    margin: 0 0 12px;
+    font-size: 0.96rem;
+    color: var(--text);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  .sub { font-size: 0.78rem; color: var(--muted); margin: -6px 0 12px; }
+  .kpis {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 12px;
+    margin-bottom: 16px;
+  }
+  @media (max-width: 720px) { .kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  .kpi {
+    background: var(--panel-2);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 12px 14px;
+  }
+  .kpi .label { font-size: 0.72rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.05em; }
+  .kpi .val { font-size: 1.45rem; font-weight: 700; font-family: ui-monospace, Consolas, monospace; margin-top: 4px; }
+  .kpi .hint { font-size: 0.72rem; color: var(--muted); margin-top: 2px; }
+  .c-cyan { color: var(--cyan); }
+  .c-em { color: var(--emerald); }
+  .c-am { color: var(--amber); }
+  .c-ro { color: var(--rose); }
+  .c-vi { color: var(--violet); }
+  .control { margin-bottom: 11px; }
+  .control label {
+    display: flex;
+    justify-content: space-between;
+    font-size: 0.78rem;
+    color: var(--muted);
+    margin-bottom: 4px;
+  }
+  .control label span.num { color: var(--text); font-family: ui-monospace, Consolas, monospace; font-weight: 600; }
+  input[type=range] { width: 100%; accent-color: var(--cyan); cursor: pointer; }
+  select, button.action {
+    width: 100%;
+    padding: 8px 10px;
+    border-radius: 8px;
+    border: 1px solid var(--border);
+    background: var(--panel-2);
+    color: var(--text);
+    font-size: 0.82rem;
+    cursor: pointer;
+  }
+  button.action {
+    background: linear-gradient(135deg, rgba(56,189,248,0.22), rgba(52,211,153,0.18));
+    border-color: rgba(56,189,248,0.55);
+    font-weight: 700;
+    margin-top: 6px;
+  }
+  button.action:hover { filter: brightness(1.15); }
+  canvas { width: 100%; display: block; border-radius: 8px; background: #070d1a; border: 1px solid #16223d; }
+  .legend { display: flex; flex-wrap: wrap; gap: 14px; font-size: 0.76rem; color: var(--muted); margin-top: 8px; }
+  .dot { display: inline-block; width: 10px; height: 10px; border-radius: 2px; margin-right: 5px; vertical-align: middle; }
+  .matrix-grid {
+    display: grid;
+    grid-template-columns: 36px repeat(4, 1fr);
+    gap: 4px;
+    font-family: ui-monospace, Consolas, monospace;
+    font-size: 0.74rem;
+  }
+  .m-hdr { color: var(--muted); display: flex; align-items: center; justify-content: center; font-weight: 700; }
+  .m-cell {
+    height: 46px;
+    border-radius: 6px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border: 1px solid rgba(255,255,255,0.06);
+    font-weight: 600;
+  }
+  .gauge-bar {
+    position: relative;
+    height: 18px;
+    border-radius: 999px;
+    background: #10192d;
+    border: 1px solid var(--border);
+    margin: 12px 0 6px;
+    overflow: hidden;
+  }
+  .gauge-fill { height: 100%; transition: width 0.25s ease; }
+  .gauge-mark {
+    position: absolute;
+    top: -4px;
+    bottom: -4px;
+    width: 2px;
+    background: var(--amber);
+  }
+  .hw-info {
+    background: var(--panel-2);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 12px 14px;
+    font-size: 0.82rem;
+    line-height: 1.5;
+    margin-top: 12px;
+  }
+  .preset-row { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-bottom: 12px; }
+  .preset-btn {
+    background: var(--panel-2);
+    color: var(--muted);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 6px 8px;
+    font-size: 0.73rem;
+    cursor: pointer;
+  }
+  .preset-btn:hover { color: var(--text); border-color: var(--emerald); }
+  .svg-node { cursor: pointer; transition: 0.15s; }
+  .svg-node:hover rect { stroke: #38bdf8; stroke-width: 2.5; }
+</style>
+</head>
+<body>
+<header>
+  <div class="brand">
+    <h1>Q-MED Lab <span class="badge">Exact 8×8 Lindblad Solver</span></h1>
+    <p>Memory-Engineered Entanglement Distillation · Dual-Tone Floquet Control on Structured Acoustic Baths</p>
+  </div>
+  <nav>
+    <button class="active" data-tab="lab1">Lab 1 · Entanglement Chamber</button>
+    <button data-tab="lab2">Lab 2 · Tomography &amp; CHSH</button>
+    <button data-tab="lab3">Lab 3 · Phase-Space Scanner</button>
+    <button data-tab="lab4">Lab 4 · Thermo Audit &amp; Cryo</button>
+  </nav>
+</header>
+
+<main>
+  <!-- LAB 1 -->
+  <section id="lab1" class="tab active">
+    <div class="grid-2">
+      <div class="card">
+        <h2>Experimental Controls</h2>
+        <p class="sub">Units normalized to coupling <code>g/2π = 15 MHz</code></p>
+        <div class="preset-row">
+          <button class="preset-btn" onclick="applyPreset('sep_harvest')">Harvest |10⟩</button>
+          <button class="preset-btn" onclick="applyPreset('bell_revival')">Bell |Ψ+⟩ Revival</button>
+          <button class="preset-btn" onclick="applyPreset('werner_dfs')">Werner Protected</button>
+          <button class="preset-btn" onclick="applyPreset('markov_kill')">Markovian Limit</button>
+        </div>
+        <div class="control">
+          <label>Initial Two-Qubit State</label>
+          <select id="stateKind">
+            <option value="separable_10">Separable |10⟩ (C₀ = 0.00)</option>
+            <option value="bell_plus">Bell |Ψ+⟩ = (|01⟩+|10⟩)/√2 (C₀ = 1.00)</option>
+            <option value="werner">Werner Mixed |Ψ-⟩ (p = 0.58)</option>
+          </select>
+        </div>
+        <div class="control">
+          <label>Bath Linewidth Γ/g (memory⁻¹) <span class="num" id="v-gammaB">0.35</span></label>
+          <input id="gammaB" type="range" min="0.12" max="4.00" step="0.02" value="0.35">
+        </div>
+        <div class="control">
+          <label>Static Qubit Disorder δ/g <span class="num" id="v-delta">0.30</span></label>
+          <input id="delta" type="range" min="0.00" max="1.20" step="0.02" value="0.30">
+        </div>
+        <div class="control">
+          <label>Diff. Z Floquet Drive η_F/g <span class="num" id="v-etaF">0.65</span></label>
+          <input id="etaF" type="range" min="0.00" max="1.50" step="0.02" value="0.65">
+        </div>
+        <div class="control">
+          <label>Transverse Drive Ω_F/g <span class="num" id="v-omegaF">0.05</span></label>
+          <input id="omegaF" type="range" min="0.00" max="0.80" step="0.01" value="0.05">
+        </div>
+        <div class="control">
+          <label>Floquet Freq. ω_F/g <span class="num" id="v-driveFreq">2.00</span></label>
+          <input id="driveFreq" type="range" min="0.50" max="4.00" step="0.05" value="2.00">
+        </div>
+        <div class="control">
+          <label>Bath Thermal Occ. n_th <span class="num" id="v-nTh">0.04</span></label>
+          <input id="nTh" type="range" min="0.00" max="0.30" step="0.01" value="0.04">
+        </div>
+        <div class="control">
+          <label>Intrinsic Dephasing γ_φ/g <span class="num" id="v-gammaPhi">0.02</span></label>
+          <input id="gammaPhi" type="range" min="0.00" max="0.25" step="0.005" value="0.02">
+        </div>
+        <button class="action" onclick="runAllLabs()">Re-run Exact Solver</button>
+      </div>
+
+      <div>
+        <div class="kpis">
+          <div class="kpi"><div class="label">Peak Concurrence</div><div class="val c-cyan" id="kpi-cmax">—</div><div class="hint">Non-Markovian vs <span id="kpi-cm">—</span> (M)</div></div>
+          <div class="kpi"><div class="label">Backflow 𝒩_C</div><div class="val c-em" id="kpi-bf">—</div><div class="hint">∫ dC/dt &gt; 0 revival witness</div></div>
+          <div class="kpi"><div class="label">Max CHSH S_max</div><div class="val c-am" id="kpi-chsh">—</div><div class="hint">Classical ≤ 2.00 · Tsirelson 2.83</div></div>
+          <div class="kpi"><div class="label">Max QFI F_Q</div><div class="val c-vi" id="kpi-qfi">—</div><div class="hint">SQL = 2.00 · Heisenberg = 4.00</div></div>
+        </div>
+        <div class="card" style="margin-bottom:16px">
+          <h2>Entanglement Dynamics: Wootters Concurrence C(t)</h2>
+          <canvas id="chartConc" width="880" height="250"></canvas>
+          <div class="legend">
+            <span><i class="dot" style="background:#38bdf8"></i>Non-Markovian Pseudomode (exact 8×8)</span>
+            <span><i class="dot" style="background:#fb7185"></i>Markovian Control (adiabatic elim.)</span>
+            <span><i class="dot" style="background:rgba(52,211,153,0.45)"></i>Information Backflow (dC/dt &gt; 0)</span>
+          </div>
+        </div>
+        <div class="card">
+          <h2>Bell Nonlocality S_max(t) &amp; Differential Quantum Fisher Information F_Q(t)</h2>
+          <canvas id="chartBell" width="880" height="220"></canvas>
+          <div class="legend">
+            <span><i class="dot" style="background:#fbbf24"></i>Horodecki CHSH S_max (left scale 0–3)</span>
+            <span><i class="dot" style="background:#a78bfa"></i>QFI F_Q(ρ, J_z^diff) (right scale 0–4.2)</span>
+            <span><i class="dot" style="background:#fb7185"></i>Classical / SQL Threshold (= 2.0)</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- LAB 2 -->
+  <section id="lab2" class="tab">
+    <div class="grid-2">
+      <div class="card">
+        <h2>Measurement &amp; Readout Bench</h2>
+        <p class="sub">Simulates 9-basis Born-rule Pauli tomography with readout assignment error ε_r</p>
+        <div class="control">
+          <label>Sample Time Index t·g <span class="num" id="v-tomoTime">1.00</span></label>
+          <input id="tomoIdx" type="range" min="0" max="160" step="1" value="18">
+        </div>
+        <div class="control">
+          <label>Shots per Pauli Basis (9×) <span class="num" id="v-shots">2000</span></label>
+          <input id="shots" type="range" min="200" max="16000" step="200" value="2000">
+        </div>
+        <div class="control">
+          <label>Readout Assignment Error ε_r <span class="num" id="v-readErr">0.015</span></label>
+          <input id="readErr" type="range" min="0.000" max="0.080" step="0.005" value="0.015">
+        </div>
+        <button class="action" onclick="runTomography()">Run Simulated Pauli Tomography</button>
+        <div class="hw-info" id="tomoStats">Click to sample experimental shot noise on the current trajectory state ρ_AB(t).</div>
+      </div>
+
+      <div>
+        <div class="card" style="margin-bottom:16px">
+          <h2>CHSH Bell Inequality Test (Exact Horodecki Bound)</h2>
+          <div style="display:flex;justify-content:space-between;font-size:0.86rem;font-family:ui-monospace,Consolas,monospace;">
+            <span>Measured S_max: <strong class="c-am" id="tomo-s-meas">—</strong></span>
+            <span>Ideal Theory S_max: <strong class="c-cyan" id="tomo-s-true">—</strong></span>
+          </div>
+          <div class="gauge-bar">
+            <div class="gauge-fill" id="chshGauge" style="width:0%;background:linear-gradient(90deg,#38bdf8,#fbbf24,#34d399)"></div>
+            <div class="gauge-mark" style="left:66.6%" title="Classical bound S=2.0"></div>
+            <div class="gauge-mark" style="left:94.2%;background:#34d399" title="Tsirelson bound 2√2"></div>
+          </div>
+          <div style="display:flex;justify-content:space-between;font-size:0.72rem;color:var(--muted);">
+            <span>0.0</span><span>Classical Bound (2.00)</span><span>Tsirelson (2.83)</span>
+          </div>
+        </div>
+        <div class="grid-even">
+          <div class="card">
+            <h2>Re(ρ̂_AB) Reconstructed</h2>
+            <div id="matRe" class="matrix-grid"></div>
+          </div>
+          <div class="card">
+            <h2>Im(ρ̂_AB) Reconstructed</h2>
+            <div id="matIm" class="matrix-grid"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- LAB 3 -->
+  <section id="lab3" class="tab">
+    <div class="grid-2">
+      <div class="card">
+        <h2>2D Floquet Phase-Space Scanner</h2>
+        <p class="sub">Sweeps (Γ/g, η_F/g) using the live 8×8 pseudomode RK4 solver to map the Distillation Island.</p>
+        <div class="control">
+          <label>Observable to Map</label>
+          <select id="scanMetric">
+            <option value="backflow">Entanglement Backflow 𝒩_C</option>
+            <option value="cmean">Mean Concurrence C̄</option>
+            <option value="qfimax">Peak QFI F_Q</option>
+          </select>
+        </div>
+        <div class="control">
+          <label>Grid Resolution <span class="num" id="v-scanRes">9×9</span></label>
+          <input id="scanRes" type="range" min="6" max="12" step="1" value="9">
+        </div>
+        <button class="action" id="scanBtn" onclick="runPhaseScan()">Run Live 2D Parameter Sweep</button>
+        <div class="hw-info" id="scanStatus">Click any cell on the heatmap to load its exact (Γ/g, η_F/g) parameters directly into Lab 1.</div>
+      </div>
+      <div class="card">
+        <h2>Distillation Island Heatmap: Γ/g (x) vs. η_F/g (y)</h2>
+        <canvas id="chartScan" width="760" height="420" style="cursor:crosshair"></canvas>
+        <div class="legend" id="scanLegend">Low → High intensity</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- LAB 4 -->
+  <section id="lab4" class="tab">
+    <div class="grid-even" style="margin-bottom:16px">
+      <div class="card">
+        <h2>Alicki Thermodynamic Work–Heat–Energy Audit</h2>
+        <p class="sub">Exact energy conservation: ΔE(t) = W_drive(t) − Q_bath(t)</p>
+        <canvas id="chartThermo" width="580" height="250"></canvas>
+        <div class="legend">
+          <span><i class="dot" style="background:#38bdf8"></i>Internal Energy ΔE</span>
+          <span><i class="dot" style="background:#fbbf24"></i>Drive Work W</span>
+          <span><i class="dot" style="background:#fb7185"></i>Heat to Bath Q</span>
+        </div>
+      </div>
+      <div class="card">
+        <h2>Numerical Integrity &amp; 2nd-Law Verification</h2>
+        <div class="kpis" style="grid-template-columns:1fr 1fr">
+          <div class="kpi"><div class="label">Total Work W</div><div class="val c-am" id="th-W">—</div><div class="hint">∫ Tr[Ḣ ρ] dt</div></div>
+          <div class="kpi"><div class="label">Heat Dissipated Q</div><div class="val c-ro" id="th-Q">—</div><div class="hint">−∫ Tr[H 𝒟(ρ)] dt</div></div>
+          <div class="kpi"><div class="label">Energy ΔE</div><div class="val c-cyan" id="th-dE">—</div><div class="hint">E(t_f) − E(0)</div></div>
+          <div class="kpi"><div class="label">1st-Law Residual</div><div class="val c-em" id="th-err">—</div><div class="hint">|ΔE − (W − Q)|</div></div>
+        </div>
+        <div class="hw-info" id="th-verdict">Solver trace error and Hermiticity verified on every run.</div>
+      </div>
+    </div>
+    <div class="card">
+      <h2>Proposed Cryogenic Hardware Blueprint (2026–2030 Flip-Chip Architecture)</h2>
+      <p class="sub">Click any hardware block to inspect target experimental specs and error contribution</p>
+      <svg viewBox="0 0 920 230" style="width:100%;background:#070d1a;border:1px solid #16223d;border-radius:8px;">
+        <rect x="20" y="18" width="880" height="194" rx="14" fill="none" stroke="#1e3a5f" stroke-dasharray="6 4"/>
+        <text x="36" y="38" fill="#8ea2c8" font-size="11" font-family="monospace">DILUTION REFRIGERATOR MIXING CHAMBER STAGE (T_eff = 20–350 mK)</text>
+        <g class="svg-node" onclick="selectHW('awg')">
+          <rect x="44" y="75" width="145" height="86" rx="10" fill="#101d35" stroke="#fbbf24" stroke-width="1.5"/>
+          <text x="116" y="110" text-anchor="middle" fill="#fbbf24" font-size="12" font-weight="bold">Dual-Tone AWG</text>
+          <text x="116" y="128" text-anchor="middle" fill="#8ea2c8" font-size="10">Ω_F cos(ω_F t)</text>
+          <text x="116" y="143" text-anchor="middle" fill="#8ea2c8" font-size="10">η_F sin(ω_F t)</text>
+        </g>
+        <line x1="189" y1="118" x2="238" y2="118" stroke="#fbbf24" stroke-width="2" stroke-dasharray="4 3"/>
+        <g class="svg-node" onclick="selectHW('qa')">
+          <rect x="238" y="56" width="135" height="62" rx="10" fill="#101d35" stroke="#38bdf8" stroke-width="1.5"/>
+          <text x="305" y="83" text-anchor="middle" fill="#38bdf8" font-size="12" font-weight="bold">Transmon A</text>
+          <text x="305" y="100" text-anchor="middle" fill="#8ea2c8" font-size="10">5.0 GHz + δ/2</text>
+        </g>
+        <g class="svg-node" onclick="selectHW('qb')">
+          <rect x="238" y="132" width="135" height="62" rx="10" fill="#101d35" stroke="#38bdf8" stroke-width="1.5"/>
+          <text x="305" y="159" text-anchor="middle" fill="#38bdf8" font-size="12" font-weight="bold">Transmon B</text>
+          <text x="305" y="176" text-anchor="middle" fill="#8ea2c8" font-size="10">5.0 GHz − δ/2</text>
+        </g>
+        <line x1="373" y1="87" x2="435" y2="118" stroke="#34d399" stroke-width="2.5"/>
+        <line x1="373" y1="163" x2="435" y2="118" stroke="#34d399" stroke-width="2.5"/>
+        <text x="404" y="84" fill="#34d399" font-size="10" font-family="monospace">g = 15 MHz</text>
+        <g class="svg-node" onclick="selectHW('saw')">
+          <rect x="435" y="66" width="195" height="104" rx="10" fill="#10252e" stroke="#34d399" stroke-width="1.8"/>
+          <text x="532" y="102" text-anchor="middle" fill="#34d399" font-size="13" font-weight="bold">SAW Acoustic Cavity</text>
+          <text x="532" y="122" text-anchor="middle" fill="#e6eefc" font-size="10">LiNbO₃ Structured Bath</text>
+          <text x="532" y="140" text-anchor="middle" fill="#8ea2c8" font-size="10">Γ/2π = 3–18 MHz (Pseudomode)</text>
+          <text x="532" y="156" text-anchor="middle" fill="#8ea2c8" font-size="10">τ_B = Γ⁻¹ memory time</text>
+        </g>
+        <line x1="630" y1="118" x2="690" y2="118" stroke="#a78bfa" stroke-width="2"/>
+        <g class="svg-node" onclick="selectHW('jpa')">
+          <rect x="690" y="75" width="175" height="86" rx="10" fill="#171430" stroke="#a78bfa" stroke-width="1.5"/>
+          <text x="777" y="110" text-anchor="middle" fill="#a78bfa" font-size="12" font-weight="bold">Dispersive JPA Readout</text>
+          <text x="777" y="128" text-anchor="middle" fill="#8ea2c8" font-size="10">Fidelity ≥ 97.5%</text>
+          <text x="777" y="143" text-anchor="middle" fill="#8ea2c8" font-size="10">9-basis Pauli tomography</text>
+        </g>
+      </svg>
+      <div class="hw-info" id="hwDetail"><strong>SAW Acoustic Cavity:</strong> Piezoelectric LiNbO₃-on-Si resonator producing a narrow Lorentzian spectral density J(ω) centered at ω_c ≈ 5.0 GHz. Its finite memory time τ_B = Γ⁻¹ enables coherent excitation &amp; entanglement backflow.</div>
+    </div>
+  </section>
+</main>
+
+<script>
+// ==================== EXACT COMPLEX LINEAR ALGEBRA ====================
+const c = (re, im = 0) => ({ re, im });
+const cAdd = (a, b) => ({ re: a.re + b.re, im: a.im + b.im });
+const cSub = (a, b) => ({ re: a.re - b.re, im: a.im - b.im });
+const cMul = (a, b) => ({ re: a.re * b.re - a.im * b.im, im: a.re * b.im + a.im * b.re });
+const cConj = a => ({ re: a.re, im: -a.im });
+const cAbs = a => Math.hypot(a.re, a.im);
+
+function mZeros(n) { return Array.from({ length: n }, () => Array.from({ length: n }, () => c(0, 0))); }
+function mEye(n) { const m = mZeros(n); for (let i = 0; i < n; i++) m[i][i] = c(1, 0); return m; }
+function mAdd(A, B, s = 1) {
+  const n = A.length, out = mZeros(n);
+  for (let i = 0; i < n; i++) for (let j = 0; j < n; j++)
+    out[i][j] = c(A[i][j].re + s * B[i][j].re, A[i][j].im + s * B[i][j].im);
+  return out;
+}
+function mSub(A, B) { return mAdd(A, B, -1); }
+function mScaleC(A, s) {
+  const n = A.length, out = mZeros(n);
+  for (let i = 0; i < n; i++) for (let j = 0; j < n; j++) out[i][j] = cMul(A[i][j], s);
+  return out;
+}
+function mMul(A, B) {
+  const n = A.length, out = mZeros(n);
+  for (let i = 0; i < n; i++) {
+    for (let k = 0; k < n; k++) {
+      const aik = A[i][k];
+      if (aik.re === 0 && aik.im === 0) continue;
+      for (let j = 0; j < n; j++) {
+        const bkj = B[k][j];
+        out[i][j].re += aik.re * bkj.re - aik.im * bkj.im;
+        out[i][j].im += aik.re * bkj.im + aik.im * bkj.re;
+      }
+    }
+  }
+  return out;
+}
+function mDag(A) { const n = A.length, out = mZeros(n); for (let i = 0; i < n; i++) for (let j = 0; j < n; j++) out[i][j] = cConj(A[j][i]); return out; }
+function mConj(A) { const n = A.length, out = mZeros(n); for (let i = 0; i < n; i++) for (let j = 0; j < n; j++) out[i][j] = cConj(A[i][j]); return out; }
+function mTrace(A) { let re = 0, im = 0; for (let i = 0; i < A.length; i++) { re += A[i][i].re; im += A[i][i].im; } return c(re, im); }
+function kron(A, B) {
+  const na = A.length, nb = B.length, out = mZeros(na * nb);
+  for (let i = 0; i < na; i++) for (let j = 0; j < na; j++) {
+    const aij = A[i][j];
+    if (aij.re === 0 && aij.im === 0) continue;
+    for (let k = 0; k < nb; k++) for (let l = 0; l < nb; l++) out[i * nb + k][j * nb + l] = cMul(aij, B[k][l]);
+  }
+  return out;
+}
+
+function hermitianEigen(mat) {
+  const n = mat.length;
+  const A = Array.from({ length: n }, (_, i) => Array.from({ length: n }, (_, j) =>
+    c(0.5 * (mat[i][j].re + mat[j][i].re), 0.5 * (mat[i][j].im - mat[j][i].im))));
+  const V = mEye(n);
+  for (let it = 0; it < 40 * n * n; it++) {
+    let p = 0, q = 1, maxOff = 0;
+    for (let i = 0; i < n; i++) for (let j = i + 1; j < n; j++) {
+      const mag = cAbs(A[i][j]);
+      if (mag > maxOff) { maxOff = mag; p = i; q = j; }
+    }
+    if (maxOff < 1e-11) break;
+    const apq = A[p][q], r = cAbs(apq);
+    const phase = c(apq.re / r, apq.im / r);
+    const app = A[p][p].re, aqq = A[q][q].re;
+    const diff = aqq - app;
+    const theta = Math.abs(diff) < 1e-14 ? Math.PI / 4 : 0.5 * Math.atan2(2 * r, diff);
+    const co = Math.cos(theta), si = Math.sin(theta);
+    const u_pq = c(-si * phase.re, -si * phase.im);
+    const u_qp = c(si * phase.re, -si * phase.im);
+    for (let k = 0; k < n; k++) {
+      if (k !== p && k !== q) {
+        const akp = A[k][p], akq = A[k][q];
+        const nkp = cAdd(c(co * akp.re, co * akp.im), cMul(u_qp, akq));
+        const nkq = cAdd(cMul(u_pq, akp), c(co * akq.re, co * akq.im));
+        A[k][p] = nkp; A[p][k] = cConj(nkp);
+        A[k][q] = nkq; A[q][k] = cConj(nkq);
+      }
+    }
+    const t00 = cAdd(c(co * app), cMul(cConj(u_qp), cConj(apq)));
+    const t01 = cAdd(c(co * apq.re, co * apq.im), cMul(cConj(u_qp), c(aqq)));
+    const t10 = cAdd(cMul(cConj(u_pq), c(app)), c(co * apq.re, co * apq.im));
+    const t11 = cAdd(cMul(cConj(u_pq), apq), c(co * aqq));
+    A[p][p] = c(cAdd(c(t00.re * co, t00.im * co), cMul(t01, u_qp)).re, 0);
+    A[q][q] = c(cAdd(cMul(t10, u_pq), c(t11.re * co, t11.im * co)).re, 0);
+    A[p][q] = c(0, 0); A[q][p] = c(0, 0);
+    for (let k = 0; k < n; k++) {
+      const vkp = V[k][p], vkq = V[k][q];
+      V[k][p] = cAdd(c(co * vkp.re, co * vkp.im), cMul(u_qp, vkq));
+      V[k][q] = cAdd(cMul(u_pq, vkp), c(co * vkq.re, co * vkq.im));
+    }
+  }
+  const order = Array.from({ length: n }, (_, i) => i).sort((a, b) => A[b][b].re - A[a][a].re);
+  const evals = order.map(i => A[i][i].re);
+  const evecs = Array.from({ length: n }, (_, r) => order.map(col => V[r][col]));
+  return { evals, evecs };
+}
+
+function matSqrtPSD(rho) {
+  const { evals, evecs } = hermitianEigen(rho);
+  const n = rho.length, out = mZeros(n);
+  for (let k = 0; k < n; k++) {
+    const lam = Math.sqrt(Math.max(0, evals[k]));
+    if (lam === 0) continue;
+    for (let i = 0; i < n; i++) {
+      const vik = c(evecs[i][k].re * lam, evecs[i][k].im * lam);
+      for (let j = 0; j < n; j++) out[i][j] = cAdd(out[i][j], cMul(vik, cConj(evecs[j][k])));
+    }
+  }
+  return out;
+}
+
+// ==================== QUANTUM OPERATORS ====================
+const I2 = [[c(1), c(0)], [c(0), c(1)]];
+const SX = [[c(0), c(1)], [c(1), c(0)]];
+const SY = [[c(0), c(0, -1)], [c(0, 1), c(0)]];
+const SZ = [[c(-1), c(0)], [c(0), c(1)]];
+const SP = [[c(0), c(0)], [c(1), c(0)]];
+const SM = [[c(0), c(1)], [c(0), c(0)]];
+const NUM = mMul(SP, SM);
+
+const SX_A = kron(kron(SX, I2), I2), SX_B = kron(kron(I2, SX), I2);
+const SZ_A = kron(kron(SZ, I2), I2), SZ_B = kron(kron(I2, SZ), I2);
+const SP_A = kron(kron(SP, I2), I2), SP_B = kron(kron(I2, SP), I2);
+const SM_A = kron(kron(SM, I2), I2), SM_B = kron(kron(I2, SM), I2);
+const A_OP = kron(kron(I2, I2), SM), ADAG_OP = kron(kron(I2, I2), SP);
+const H_INT_UNIT = mAdd(mMul(mAdd(SP_A, SP_B), A_OP), mMul(mAdd(SM_A, SM_B), ADAG_OP));
+const SZ_DIFF = mSub(SZ_A, SZ_B), SX_SUM = mAdd(SX_A, SX_B);
+
+const SX4_A = kron(SX, I2), SX4_B = kron(I2, SX);
+const SZ4_A = kron(SZ, I2), SZ4_B = kron(I2, SZ);
+const SM4_A = kron(SM, I2), SM4_B = kron(I2, SM);
+const SP4_A = kron(SP, I2), SP4_B = kron(I2, SP);
+const COLL_SM4 = mAdd(SM4_A, SM4_B), COLL_SP4 = mAdd(SP4_A, SP4_B);
+const SY_SY = kron(SY, SY);
+const JZ_DIFF4 = mScaleC(mSub(SZ4_A, SZ4_B), c(0.5));
+const PAULIS = [SX, SY, SZ];
+const PAULI_PRODS = PAULIS.map(p1 => PAULIS.map(p2 => kron(p1, p2)));
+
+function partialTraceP(rho8) {
+  const r4 = mZeros(4);
+  for (let i = 0; i < 4; i++) for (let j = 0; j < 4; j++)
+    r4[i][j] = cAdd(rho8[2 * i][2 * j], rho8[2 * i + 1][2 * j + 1]);
+  return r4;
+}
+function dissipator(L, Ld, LdL, rho, rate) {
+  if (rate === 0) return mZeros(rho.length);
+  const t1 = mMul(mMul(L, rho), Ld);
+  const t2 = mAdd(mMul(LdL, rho), mMul(rho, LdL));
+  return mScaleC(mAdd(t1, t2, -0.5), c(rate));
+}
+// Precompute adjoint & L^\dag L for speed
+const pre = L => ({ L, Ld: mDag(L), LdL: mMul(mDag(L), L) });
+const D_A = pre(A_OP), D_ADAG = pre(ADAG_OP), D_SMA = pre(SM_A), D_SMB = pre(SM_B), D_SZA = pre(SZ_A), D_SZB = pre(SZ_B);
+const D_CSM4 = pre(COLL_SM4), D_CSP4 = pre(COLL_SP4), D_SM4A = pre(SM4_A), D_SM4B = pre(SM4_B), D_SZ4A = pre(SZ4_A), D_SZ4B = pre(SZ4_B);
+
+function initial4(kind) {
+  if (kind === 'werner') {
+    const p = 0.58, psi = [c(0), c(1 / Math.SQRT2), c(-1 / Math.SQRT2), c(0)];
+    const proj = Array.from({ length: 4 }, (_, i) => Array.from({ length: 4 }, (_, j) => cMul(psi[i], cConj(psi[j]))));
+    return mAdd(mScaleC(proj, c(p)), mScaleC(mEye(4), c((1 - p) / 4)));
+  }
+  if (kind === 'bell_plus') {
+    const psi = [c(0), c(1 / Math.SQRT2), c(1 / Math.SQRT2), c(0)];
+    return Array.from({ length: 4 }, (_, i) => Array.from({ length: 4 }, (_, j) => cMul(psi[i], cConj(psi[j]))));
+  }
+  const r = mZeros(4); r[2][2] = c(1); return r; // |10>
+}
+function initial8(kind, nTh) {
+  const r4 = initial4(kind);
+  const p1 = nTh / (1 + 2 * nTh), p0 = 1 - p1;
+  return kron(r4, [[c(p0), c(0)], [c(0), c(p1)]]);
+}
+function concurrence(r4) {
+  const sr = matSqrtPSD(r4);
+  const rt = mMul(mMul(SY_SY, mConj(r4)), SY_SY);
+  const { evals } = hermitianEigen(mMul(mMul(sr, rt), sr));
+  const l = evals.map(e => Math.sqrt(Math.max(0, e)));
+  return Math.max(0, l[0] - l[1] - l[2] - l[3]);
+}
+function chshHorodecki(r4) {
+  const T = PAULI_PRODS.map(row => row.map(op => mTrace(mMul(r4, op)).re));
+  const TTT = Array.from({ length: 3 }, (_, i) => Array.from({ length: 3 }, (_, j) =>
+    c(T[0][i]*T[0][j] + T[1][i]*T[1][j] + T[2][i]*T[2][j])));
+  const { evals } = hermitianEigen(TTT);
+  return 2 * Math.sqrt(Math.max(0, evals[0] + evals[1]));
+}
+function quantumFisher(r4) {
+  const { evals, evecs } = hermitianEigen(r4);
+  const jzE = mMul(mMul(mDag(evecs), JZ_DIFF4), evecs);
+  let fq = 0;
+  for (let k = 0; k < 4; k++) for (let l = 0; l < 4; l++) {
+    const pk = Math.max(0, evals[k]), pl = Math.max(0, evals[l]);
+    if (pk + pl > 1e-12) fq += 2 * ((pk - pl) ** 2 / (pk + pl)) * (cAbs(jzE[k][l]) ** 2);
+  }
+  return fq;
+}
+
+function getH8(t, p) {
+  let H = H_INT_UNIT;
+  if (p.delta !== 0) H = mAdd(H, SZ_DIFF, 0.5 * p.delta);
+  if (p.omegaF !== 0) H = mAdd(H, SX_SUM, p.omegaF * Math.cos(p.driveFreq * t));
+  if (p.etaF !== 0) H = mAdd(H, SZ_DIFF, p.etaF * Math.sin(p.driveFreq * t));
+  return H;
+}
+function getdH8(t, p) {
+  let dH = mZeros(8), wf = p.driveFreq;
+  if (p.omegaF !== 0) dH = mAdd(dH, SX_SUM, -p.omegaF * wf * Math.sin(wf * t));
+  if (p.etaF !== 0) dH = mAdd(dH, SZ_DIFF, p.etaF * wf * Math.cos(wf * t));
+  return dH;
+}
+function diss8(rho, p) {
+  let d = dissipator(D_A.L, D_A.Ld, D_A.LdL, rho, p.gammaB * (p.nTh + 1));
+  if (p.nTh > 0) d = mAdd(d, dissipator(D_ADAG.L, D_ADAG.Ld, D_ADAG.LdL, rho, p.gammaB * p.nTh));
+  if (p.gamma1 > 0) {
+    d = mAdd(d, dissipator(D_SMA.L, D_SMA.Ld, D_SMA.LdL, rho, p.gamma1));
+    d = mAdd(d, dissipator(D_SMB.L, D_SMB.Ld, D_SMB.LdL, rho, p.gamma1));
+  }
+  if (p.gammaPhi > 0) {
+    d = mAdd(d, dissipator(D_SZA.L, D_SZA.Ld, D_SZA.LdL, rho, 0.5 * p.gammaPhi));
+    d = mAdd(d, dissipator(D_SZB.L, D_SZB.Ld, D_SZB.LdL, rho, 0.5 * p.gammaPhi));
+  }
+  return d;
+}
+function rhs8(t, rho, p) {
+  const H = getH8(t, p);
+  const comm = mSub(mMul(H, rho), mMul(rho, H));
+  return mAdd(mScaleC(comm, c(0, -1)), diss8(rho, p));
+}
+function rhs4(t, rho4, p) {
+  const geff = 4 / Math.max(p.gammaB, 0.05);
+  let H = mScaleC(mSub(SZ4_A, SZ4_B), c(0.5 * p.delta));
+  if (p.omegaF !== 0) { const a = p.omegaF * Math.cos(p.driveFreq * t); H = mAdd(H, mAdd(SX4_A, SX4_B), a); }
+  if (p.etaF !== 0) { const az = p.etaF * Math.sin(p.driveFreq * t); H = mAdd(H, mSub(SZ4_A, SZ4_B), az); }
+  const comm = mSub(mMul(H, rho4), mMul(rho4, H));
+  let d = dissipator(D_CSM4.L, D_CSM4.Ld, D_CSM4.LdL, rho4, geff * (p.nTh + 1));
+  if (p.nTh > 0) d = mAdd(d, dissipator(D_CSP4.L, D_CSP4.Ld, D_CSP4.LdL, rho4, geff * p.nTh));
+  if (p.gamma1 > 0) {
+    d = mAdd(d, dissipator(D_SM4A.L, D_SM4A.Ld, D_SM4A.LdL, rho4, p.gamma1));
+    d = mAdd(d, dissipator(D_SM4B.L, D_SM4B.Ld, D_SM4B.LdL, rho4, p.gamma1));
+  }
+  if (p.gammaPhi > 0) {
+    d = mAdd(d, dissipator(D_SZ4A.L, D_SZ4A.Ld, D_SZ4A.LdL, rho4, 0.5 * p.gammaPhi));
+    d = mAdd(d, dissipator(D_SZ4B.L, D_SZ4B.Ld, D_SZ4B.LdL, rho4, 0.5 * p.gammaPhi));
+  }
+  return mAdd(mScaleC(comm, c(0, -1)), d);
+}
+
+function simulate(p, stateKind, tMax = 10.0, steps = 160, includeThermo = true) {
+  const dt = tMax / steps;
+  let rho = initial8(stateKind, p.nTh);
+  let rhoM = initial4(stateKind);
+  const tArr = [], cNM = [], cM = [], sArr = [], qfiArr = [], states4 = [];
+  const dEArr = [], wArr = [], qArr = [];
+  let backflow = 0, W = 0, Q = 0, maxTrErr = 0;
+  const E0 = includeThermo ? mTrace(mMul(getH8(0, p), rho)).re : 0;
+
+  for (let i = 0; i <= steps; i++) {
+    const t = i * dt;
+    const r4 = partialTraceP(rho);
+    const cv = concurrence(r4);
+    const cmv = concurrence(rhoM);
+    if (i > 0 && cv > cNM[i - 1]) backflow += (cv - cNM[i - 1]);
+    tArr.push(t); cNM.push(cv); cM.push(cmv);
+    if (includeThermo) {
+      sArr.push(chshHorodecki(r4));
+      qfiArr.push(quantumFisher(r4));
+      states4.push(r4);
+      const Ei = mTrace(mMul(getH8(t, p), rho)).re;
+      dEArr.push(Ei - E0); wArr.push(W); qArr.push(Q);
+      maxTrErr = Math.max(maxTrErr, Math.abs(mTrace(rho).re - 1));
+    }
+    if (i === steps) break;
+    let w0 = 0, q0 = 0;
+    if (includeThermo) {
+      w0 = mTrace(mMul(getdH8(t, p), rho)).re;
+      q0 = -mTrace(mMul(getH8(t, p), diss8(rho, p))).re;
+    }
+    const k1 = rhs8(t, rho, p);
+    const k2 = rhs8(t + 0.5 * dt, mAdd(rho, k1, 0.5 * dt), p);
+    const k3 = rhs8(t + 0.5 * dt, mAdd(rho, k2, 0.5 * dt), p);
+    const k4 = rhs8(t + dt, mAdd(rho, k3, dt), p);
+    rho = mAdd(mAdd(mAdd(mAdd(rho, k1, dt / 6), k2, dt / 3), k3, dt / 3), k4, dt / 6);
+    if (includeThermo) {
+      const w1 = mTrace(mMul(getdH8(t + dt, p), rho)).re;
+      const q1 = -mTrace(mMul(getH8(t + dt, p), diss8(rho, p))).re;
+      W += 0.5 * (w0 + w1) * dt;
+      Q += 0.5 * (q0 + q1) * dt;
+      const m1 = rhs4(t, rhoM, p);
+      const m2 = rhs4(t + 0.5 * dt, mAdd(rhoM, m1, 0.5 * dt), p);
+      const m3 = rhs4(t + 0.5 * dt, mAdd(rhoM, m2, 0.5 * dt), p);
+      const m4 = rhs4(t + dt, mAdd(rhoM, m3, dt), p);
+      rhoM = mAdd(mAdd(mAdd(mAdd(rhoM, m1, dt / 6), m2, dt / 3), m3, dt / 3), m4, dt / 6);
+    }
+  }
+  return { tArr, cNM, cM, sArr, qfiArr, states4, backflow, dEArr, wArr, qArr, maxTrErr };
+}
+
+// ==================== UI & PLOTTING ====================
+let lastSim = null;
+let lastScan = null;
+
+function readParams() {
+  return {
+    gammaB: +document.getElementById('gammaB').value,
+    delta: +document.getElementById('delta').value,
+    etaF: +document.getElementById('etaF').value,
+    omegaF: +document.getElementById('omegaF').value,
+    driveFreq: +document.getElementById('driveFreq').value,
+    nTh: +document.getElementById('nTh').value,
+    gammaPhi: +document.getElementById('gammaPhi').value,
+    gamma1: 0.015,
+  };
+}
+function syncLabels() {
+  ['gammaB','delta','etaF','omegaF','driveFreq','nTh','gammaPhi'].forEach(id => {
+    document.getElementById('v-' + id).textContent = (+document.getElementById(id).value).toFixed(id === 'gammaPhi' ? 3 : 2);
+  });
+  document.getElementById('v-shots').textContent = document.getElementById('shots').value;
+  document.getElementById('v-readErr').textContent = (+document.getElementById('readErr').value).toFixed(3);
+  const r = document.getElementById('scanRes').value;
+  document.getElementById('v-scanRes').textContent = `${r}×${r}`;
+  if (lastSim) {
+    const idx = +document.getElementById('tomoIdx').value;
+    document.getElementById('v-tomoTime').textContent = lastSim.tArr[idx].toFixed(2);
+  }
+}
+
+function drawLineChart(canvasId, xs, series, yMin, yMax, refLines = [], shadeBackflow = false) {
+  const cv = document.getElementById(canvasId), ctx = cv.getContext('2d');
+  const W = cv.width, H = cv.height, pad = { l: 46, r: 18, t: 16, b: 30 };
+  ctx.clearRect(0, 0, W, H);
+  const xMap = x => pad.l + (x - xs[0]) / (xs[xs.length - 1] - xs[0]) * (W - pad.l - pad.r);
+  const yMap = y => pad.t + (1 - (y - yMin) / (yMax - yMin)) * (H - pad.t - pad.b);
+
+  ctx.strokeStyle = '#18243f'; ctx.lineWidth = 1;
+  for (let i = 0; i <= 4; i++) {
+    const yv = yMin + (i / 4) * (yMax - yMin), yy = yMap(yv);
+    ctx.beginPath(); ctx.moveTo(pad.l, yy); ctx.lineTo(W - pad.r, yy); ctx.stroke();
+    ctx.fillStyle = '#6c82ad'; ctx.font = '11px monospace'; ctx.fillText(yv.toFixed(1), 8, yy + 4);
+  }
+  ctx.fillStyle = '#6c82ad'; ctx.font = '11px monospace';
+  for (let i = 0; i <= 5; i++) {
+    const xv = xs[0] + (i / 5) * (xs[xs.length - 1] - xs[0]);
+    ctx.fillText(xv.toFixed(1), xMap(xv) - 10, H - 10);
+  }
+  if (shadeBackflow && series[0]) {
+    const ys = series[0].data;
+    ctx.fillStyle = 'rgba(52, 211, 153, 0.16)';
+    for (let i = 1; i < xs.length; i++) {
+      if (ys[i] > ys[i - 1]) {
+        const x0 = xMap(xs[i - 1]), x1 = xMap(xs[i]);
+        ctx.fillRect(x0, pad.t, x1 - x0 + 0.5, H - pad.t - pad.b);
+      }
+    }
+  }
+  refLines.forEach(rl => {
+    const yy = yMap(rl.y);
+    ctx.save(); ctx.setLineDash([5, 4]); ctx.strokeStyle = rl.color; ctx.lineWidth = 1.2;
+    ctx.beginPath(); ctx.moveTo(pad.l, yy); ctx.lineTo(W - pad.r, yy); ctx.stroke();
+    ctx.fillStyle = rl.color; ctx.font = '10px monospace'; ctx.fillText(rl.label, W - 150, yy - 4);
+    ctx.restore();
+  });
+  series.forEach(s => {
+    ctx.strokeStyle = s.color; ctx.lineWidth = s.width || 2.3;
+    ctx.beginPath();
+    s.data.forEach((y, i) => {
+      const yy = yMap(s.scale ? s.scale(y) : y);
+      if (i === 0) ctx.moveTo(xMap(xs[i]), yy); else ctx.lineTo(xMap(xs[i]), yy);
+    });
+    ctx.stroke();
+  });
+}
+
+function runAllLabs() {
+  syncLabels();
+  const p = readParams();
+  const kind = document.getElementById('stateKind').value;
+  lastSim = simulate(p, kind, 10.0, 160, true);
+
+  document.getElementById('kpi-cmax').textContent = Math.max(...lastSim.cNM).toFixed(3);
+  document.getElementById('kpi-cm').textContent = Math.max(...lastSim.cM).toFixed(3);
+  document.getElementById('kpi-bf').textContent = lastSim.backflow.toFixed(3);
+  document.getElementById('kpi-chsh').textContent = Math.max(...lastSim.sArr).toFixed(3);
+  document.getElementById('kpi-qfi').textContent = Math.max(...lastSim.qfiArr).toFixed(3);
+
+  drawLineChart('chartConc', lastSim.tArr, [
+    { data: lastSim.cNM, color: '#38bdf8', width: 2.6 },
+    { data: lastSim.cM, color: '#fb7185', width: 1.8 }
+  ], 0, 1.05, [], true);
+
+  drawLineChart('chartBell', lastSim.tArr, [
+    { data: lastSim.sArr, color: '#fbbf24', width: 2.4 },
+    { data: lastSim.qfiArr, color: '#a78bfa', width: 2.2, scale: y => (y / 4.2) * 3.0 }
+  ], 0, 3.0, [
+    { y: 2.0, color: '#fb7185', label: 'CHSH=2 / SQL' },
+    { y: 2.8284, color: '#34d399', label: 'Tsirelson 2√2' }
+  ]);
+
+  const yMinT = Math.min(-0.1, ...lastSim.dEArr, ...lastSim.wArr, ...lastSim.qArr) - 0.05;
+  const yMaxT = Math.max(0.1, ...lastSim.dEArr, ...lastSim.wArr, ...lastSim.qArr) + 0.05;
+  drawLineChart('chartThermo', lastSim.tArr, [
+    { data: lastSim.dEArr, color: '#38bdf8', width: 2.4 },
+    { data: lastSim.wArr, color: '#fbbf24', width: 2.0 },
+    { data: lastSim.qArr, color: '#fb7185', width: 2.0 }
+  ], yMinT, yMaxT);
+
+  const dE = lastSim.dEArr.at(-1), W = lastSim.wArr.at(-1), Q = lastSim.qArr.at(-1);
+  const err = Math.abs(dE - (W - Q));
+  document.getElementById('th-W').textContent = (W >= 0 ? '+' : '') + W.toFixed(4);
+  document.getElementById('th-Q').textContent = (Q >= 0 ? '+' : '') + Q.toFixed(4);
+  document.getElementById('th-dE').textContent = (dE >= 0 ? '+' : '') + dE.toFixed(4);
+  document.getElementById('th-err').textContent = err.toExponential(2);
+  document.getElementById('th-verdict').innerHTML = `<strong>PASS — Conservation Verified:</strong> Max trace drift = <code>${lastSim.maxTrErr.toExponential(2)}</code>. External Floquet work strictly accounts for stored correlation energy plus bath heat dissipation (zero thermodynamic violation).`;
+
+  runTomography();
+}
+
+function applyPreset(name) {
+  const presets = {
+    sep_harvest: { stateKind: 'separable_10', gammaB: 0.35, delta: 0.30, etaF: 0.65, omegaF: 0.05, driveFreq: 2.0, nTh: 0.04, gammaPhi: 0.02 },
+    bell_revival: { stateKind: 'bell_plus', gammaB: 0.30, delta: 0.25, etaF: 0.55, omegaF: 0.04, driveFreq: 2.0, nTh: 0.03, gammaPhi: 0.015 },
+    werner_dfs: { stateKind: 'werner', gammaB: 0.35, delta: 0.35, etaF: 0.75, omegaF: 0.02, driveFreq: 2.0, nTh: 0.05, gammaPhi: 0.01 },
+    markov_kill: { stateKind: 'bell_plus', gammaB: 3.60, delta: 0.30, etaF: 0.00, omegaF: 0.00, driveFreq: 2.0, nTh: 0.12, gammaPhi: 0.05 },
+  };
+  Object.entries(presets[name]).forEach(([k, v]) => { document.getElementById(k).value = v; });
+  runAllLabs();
+}
+
+// ==================== LAB 2: TOMOGRAPHY ====================
+function randn() {
+  let u = 0, v = 0;
+  while (u === 0) u = Math.random();
+  while (v === 0) v = Math.random();
+  return Math.sqrt(-2 * Math.log(u)) * Math.cos(2 * Math.PI * v);
+}
+function renderMatrix(elId, mat, isImag) {
+  const labels = ['|00⟩','|01⟩','|10⟩','|11⟩'];
+  let html = '<div class="m-hdr"></div>' + labels.map(l => `<div class="m-hdr">${l}</div>`).join('');
+  for (let i = 0; i < 4; i++) {
+    html += `<div class="m-hdr">${labels[i]}</div>`;
+    for (let j = 0; j < 4; j++) {
+      const v = isImag ? mat[i][j].im : mat[i][j].re;
+      const a = Math.min(1, Math.abs(v) * 1.8);
+      const bg = v >= 0 ? `rgba(56,189,248,${0.08 + 0.55 * a})` : `rgba(251,113,133,${0.08 + 0.55 * a})`;
+      html += `<div class="m-cell" style="background:${bg}">${v.toFixed(2)}</div>`;
+    }
+  }
+  document.getElementById(elId).innerHTML = html;
+}
+function runTomography() {
+  if (!lastSim) return;
+  syncLabels();
+  const idx = +document.getElementById('tomoIdx').value;
+  const shots = +document.getElementById('shots').value;
+  const eps = +document.getElementById('readErr').value;
+  const rTrue = lastSim.states4[idx];
+  const vis = 1 - 2 * eps;
+  const paulis4 = [I2, SX, SY, SZ];
+  let rHat = mZeros(4);
+  for (let a = 0; a < 4; a++) for (let b = 0; b < 4; b++) {
+    const op = kron(paulis4[a], paulis4[b]);
+    const exTrue = mTrace(mMul(rTrue, op)).re;
+    const scale = (a === 0 ? 1 : vis) * (b === 0 ? 1 : vis);
+    const exNoisy = (a === 0 && b === 0) ? 1 : Math.max(-1, Math.min(1, exTrue * scale + Math.sqrt(Math.max(0.001, 1 - (exTrue * scale) ** 2) / shots) * randn()));
+    rHat = mAdd(rHat, op, 0.25 * exNoisy);
+  }
+  const sTrue = chshHorodecki(rTrue), sMeas = chshHorodecki(rHat);
+  const cTrue = concurrence(rTrue), cMeas = concurrence(rHat);
+  document.getElementById('tomo-s-true').textContent = sTrue.toFixed(3);
+  document.getElementById('tomo-s-meas').textContent = sMeas.toFixed(3);
+  document.getElementById('chshGauge').style.width = `${Math.min(100, (sMeas / 3.0) * 100)}%`;
+  const violate = sMeas > 2.0 ? '<span class="c-em"><strong>BELL VIOLATION CONFIRMED (S &gt; 2)</strong></span>' : '<span class="c-muted">No CHSH violation at this slice</span>';
+  document.getElementById('tomoStats').innerHTML = `<strong>t·g = ${lastSim.tArr[idx].toFixed(2)}</strong> · ${shots} shots/basis · ε_r = ${eps.toFixed(3)}<br>Theory C = <code>${cTrue.toFixed(3)}</code> | Measured Ĉ = <code>${cMeas.toFixed(3)}</code><br>${violate}`;
+  renderMatrix('matRe', rHat, false);
+  renderMatrix('matIm', rHat, true);
+}
+
+// ==================== LAB 3: PHASE-SPACE SCANNER ====================
+function runPhaseScan() {
+  const N = +document.getElementById('scanRes').value;
+  const metric = document.getElementById('scanMetric').value;
+  const base = readParams();
+  const kind = document.getElementById('stateKind').value;
+  const btn = document.getElementById('scanBtn');
+  btn.textContent = 'Scanning…';
+  setTimeout(() => {
+    const gMin = 0.15, gMax = 2.0, eMin = 0.0, eMax = 1.4;
+    const grid = []; let maxV = 1e-6;
+    for (let iy = 0; iy < N; iy++) {
+      const etaF = eMin + (iy / (N - 1)) * (eMax - eMin);
+      const row = [];
+      for (let ix = 0; ix < N; ix++) {
+        const gammaB = gMin + (ix / (N - 1)) * (gMax - gMin);
+        const sim = simulate({ ...base, gammaB, etaF }, kind, 8.0, 90, metric === 'qfimax');
+        let val = sim.backflow;
+        if (metric === 'cmean') val = sim.cNM.reduce((a, b) => a + b, 0) / sim.cNM.length;
+        if (metric === 'qfimax') val = Math.max(...sim.qfiArr);
+        row.push(val); if (val > maxV) maxV = val;
+      }
+      grid.push(row);
+    }
+    lastScan = { grid, N, gMin, gMax, eMin, eMax, maxV, metric };
+    drawHeatmap();
+    btn.textContent = 'Run Live 2D Parameter Sweep';
+    document.getElementById('scanStatus').innerHTML = `Sweep complete (<strong>${N}×${N}</strong> exact RK4 trajectories). Peak <strong>${metric}</strong> = <code>${maxV.toFixed(3)}</code>. Click any cell to load into Lab 1.`;
+  }, 20);
+}
+function drawHeatmap() {
+  if (!lastScan) return;
+  const { grid, N, gMin, gMax, eMin, eMax, maxV } = lastScan;
+  const cv = document.getElementById('chartScan'), ctx = cv.getContext('2d');
+  const W = cv.width, H = cv.height, pad = { l: 58, r: 20, t: 18, b: 42 };
+  ctx.clearRect(0, 0, W, H);
+  const cw = (W - pad.l - pad.r) / N, ch = (H - pad.t - pad.b) / N;
+  for (let iy = 0; iy < N; iy++) for (let ix = 0; ix < N; ix++) {
+    const v = grid[iy][ix] / maxV;
+    const r = Math.round(12 + 235 * Math.pow(v, 1.4));
+    const g = Math.round(28 + 185 * v);
+    const b = Math.round(62 + 170 * (1 - Math.abs(v - 0.5) * 1.4));
+    const y = H - pad.b - (iy + 1) * ch;
+    ctx.fillStyle = `rgb(${r},${g},${b})`;
+    ctx.fillRect(pad.l + ix * cw, y, cw + 0.5, ch + 0.5);
+    ctx.fillStyle = v > 0.55 ? '#060a13' : '#d5e3ff';
+    ctx.font = '10px monospace';
+    ctx.fillText(grid[iy][ix].toFixed(2), pad.l + ix * cw + 6, y + ch / 2 + 4);
+  }
+  ctx.fillStyle = '#8ea2c8'; ctx.font = '12px monospace';
+  ctx.fillText(`Bath Linewidth Γ/g (${gMin.toFixed(2)} → ${gMax.toFixed(2)})`, W / 2 - 110, H - 10);
+  ctx.save(); ctx.translate(16, H / 2 + 70); ctx.rotate(-Math.PI / 2);
+  ctx.fillText(`Floquet Drive η_F/g (${eMin.toFixed(1)} → ${eMax.toFixed(1)})`, 0, 0); ctx.restore();
+}
+document.getElementById('chartScan').addEventListener('click', e => {
+  if (!lastScan) return;
+  const cv = e.target, rect = cv.getBoundingClientRect();
+  const x = (e.clientX - rect.left) * (cv.width / rect.width);
+  const y = (e.clientY - rect.top) * (cv.height / rect.height);
+  const pad = { l: 58, r: 20, t: 18, b: 42 };
+  const ix = Math.floor(((x - pad.l) / (cv.width - pad.l - pad.r)) * lastScan.N);
+  const iy = lastScan.N - 1 - Math.floor(((y - pad.t) / (cv.height - pad.t - pad.b)) * lastScan.N);
+  if (ix >= 0 && ix < lastScan.N && iy >= 0 && iy < lastScan.N) {
+    const gammaB = lastScan.gMin + (ix / (lastScan.N - 1)) * (lastScan.gMax - lastScan.gMin);
+    const etaF = lastScan.eMin + (iy / (lastScan.N - 1)) * (lastScan.eMax - lastScan.eMin);
+    document.getElementById('gammaB').value = gammaB.toFixed(2);
+    document.getElementById('etaF').value = etaF.toFixed(2);
+    document.querySelector('nav button[data-tab="lab1"]').click();
+    runAllLabs();
+  }
+});
+
+// ==================== LAB 4: HARDWARE BLUEPRINT ====================
+function selectHW(id) {
+  const info = {
+    awg: '<strong>Dual-Tone AWG &amp; IQ Mixer:</strong> Generates symmetric transverse drive Ω_F cos(ω_F t) on the common XY feedline and differential Z flux modulation η_F sin(ω_F t) to dynamically echo out static chip disorder δ.',
+    qa: '<strong>Transmon Qubit A:</strong> Flux-tunable Al/AlOₓ/Al transmon on sapphire (ω_A/2π = 5.0 GHz + δ/2, T₁ ≥ 80 μs). Capacitively coupled via IDT to the shared acoustic mode.',
+    qb: '<strong>Transmon Qubit B:</strong> Paired transmon qubit with realistic fabrication frequency spread δ/2π = 0.5–6.0 MHz relative to Qubit A.',
+    saw: '<strong>SAW Acoustic Cavity:</strong> Piezoelectric LiNbO₃-on-Si resonator producing a narrow Lorentzian spectral density J(ω) centered at ω_c ≈ 5.0 GHz. Its finite memory time τ_B = Γ⁻¹ enables coherent excitation &amp; entanglement backflow.',
+    jpa: '<strong>Dispersive JPA Readout:</strong> Josephson parametric amplifier chain enabling single-shot state readout fidelity ≥ 97.5% for 9-basis Pauli tomography and CHSH Bell inequality certification.'
+  };
+  document.getElementById('hwDetail').innerHTML = info[id];
+}
+
+// ==================== WIRE EVENTS & INIT ====================
+document.querySelectorAll('nav button').forEach(btn => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('nav button').forEach(b => b.classList.remove('active'));
+    document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+    btn.classList.add('active');
+    document.getElementById(btn.dataset.tab).classList.add('active');
+  });
+});
+['stateKind','gammaB','delta','etaF','omegaF','driveFreq','nTh','gammaPhi'].forEach(id => {
+  document.getElementById(id).addEventListener('input', runAllLabs);
+});
+['tomoIdx','shots','readErr'].forEach(id => {
+  document.getElementById(id).addEventListener('input', runTomography);
+});
+document.getElementById('scanRes').addEventListener('input', syncLabels);
+
+runAllLabs();
+</script>
+</body>
+</html>

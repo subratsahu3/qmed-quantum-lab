@@ -3,3 +3,9 @@ __pycache__/
 *$py.class
 .DS_Store
 Thumbs.db
+
+# Security & cache hygiene
+.env
+.env.*
+!.env.example
+security-artifacts/
